@@ -6,7 +6,9 @@ Paste a public GitHub repository, ask a question in plain English and get a dire
 
 The demo repository is [Campus Connect](https://github.com/shailesh2229/campus-connect), a full-stack Next.js campus app. Ask *"What is the value of MAX_DAYS_APART?"* and the first sentence is *"`MAX_DAYS_APART` is 14 [E1]"*, where E1 opens [`src/lib/matching.ts#L51`](https://github.com/shailesh2229/campus-connect/blob/708d3a082928b9a4a210f44948987a0b889f1350/src/lib/matching.ts#L51) on GitHub.
 
-**Status: public beta, runs locally.** No deployment yet; see [Limitations](#limitations).
+**[Open the live demo](https://repomind-puce.vercel.app)**. No sign-up: open Campus Connect and ask a question.
+
+**Status: public beta.** The live demo runs on free hosting, so the first visit after a quiet spell takes a few seconds; see [Limitations](#limitations).
 
 ## Run it
 
@@ -149,18 +151,22 @@ The live tests cover access isolation: another visitor id gets 404 on every read
 
 ### Docker and CI
 
-[`docker-compose.yml`](docker-compose.yml) starts Postgres with pgvector, the API and the web app (`docker compose up --build`, then http://localhost:3100), and [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the API tests, lint, type check and build. CI runs on every push. The Docker files have not been run yet, because Docker wasn't installed on the development machine. Inside Docker there is no local model, so answers come from Claude when `ANTHROPIC_API_KEY` is set and otherwise from the fast paths and the extractive provider.
+[`docker-compose.yml`](docker-compose.yml) starts Postgres with pgvector, the API and the web app (`docker compose up --build`, then http://localhost:3100), and [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the API tests, lint, type check and build. CI runs on every push. The API image is the one the live demo runs; the web image and the compose file have not been run yet, because Docker wasn't installed on the development machine. Inside Docker there is no local model, so answers come from Claude when `ANTHROPIC_API_KEY` is set and otherwise from the fast paths and the extractive provider.
+
+### Live demo on Vercel
+
+`vercel.json` puts the web app and the API behind one address. The API is a container built from the last stage of `services/api/Dockerfile`, with the embedding model inside the image, and Neon provides Postgres with pgvector. Two settings are needed: `NEXT_PUBLIC_API_URL=/` and `REPOMIND_CORS_ORIGINS=<the site's address>`. A push to `main` deploys both parts. Set `REPOMIND_GITHUB_TOKEN` if imports hit GitHub's limit of 60 requests an hour.
 
 ## Limitations
 
 - **Languages:** symbol-aware parsing is TypeScript, TSX and JavaScript only. Other text files are indexed in overlapping line windows and Markdown by heading.
 - **Public repositories only.** There is no GitHub sign-in, and visitors are identified by an anonymous browser ID, not accounts.
-- **Rate limits are kept in memory,** and answer runs live in the API process. A restart marks in-flight answers as failed. Running several workers would need Redis or something similar.
+- **Several copies of the API can share the database.** Each job and answer is locked by the copy working on it, and another copy takes over a job whose copy died. Rate limits are still counted per copy, an answer followed through another copy arrives whole instead of word by word, and a restart marks in-flight answers as failed.
 - **The citation check is lexical.** It confirms that the identifiers, numbers and words of a claim appear in the cited lines, not that the claim is logically true.
 - **The local model is small and memory-bound.** Qwen 3B sometimes answers a nearby question, for example the 0.45 "strong match" badge cutoff when asked for the 0.2 match threshold. On an 8 GB machine under memory pressure, it often needs more than the 25 s first-token deadline. The Claude path is implemented but hasn't been benchmarked here, because no credentials were configured.
 - **The fast paths are narrow on purpose.** Plain-language value lookups only match UPPER_CASE constants with literal values, such as `MAX_AGE = 60 * 60 * 24 * 7`. A value written inline, such as `bcrypt.hash(password, 10)`, still goes to the model.
 - **The architecture map covers TS/JS imports** (relative paths and the `@/` and `~/` aliases). It shows files, not functions.
-- **Not deployed yet.** The API needs a host that can run Postgres with pgvector and a CPU embedding model.
+- **The live demo has no language model.** Free hosting has no key for one, so answers there come from the fast paths and the extractive provider, which quotes the code instead of explaining it.
 
 ## Stack
 

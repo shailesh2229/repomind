@@ -220,14 +220,15 @@ async def message_events(message_id: str, after: int = 0, visitor: str = Depends
 
     async def gen():
         if run is None:
-            if status == "streaming":  # the process restarted mid-answer
-                with session_scope() as s:
-                    mm = s.get(Message, message_id)
-                    mm.status, mm.error = "failed", "Interrupted by a server restart."
-                    p = service.serialize_message(mm)
-                yield {"event": "error", "data": json.dumps({"message": "Interrupted by a server restart. Regenerate to try again.", "message_obj": p})}
+            finished = payload if status != "streaming" else None
+            while finished is None:  # another copy of the API is writing it, or that copy died
+                finished = await asyncio.to_thread(service.poll, message_id)
+                if finished is None:
+                    await asyncio.sleep(0.3)
+            if status == "streaming" and finished["status"] == "failed":
+                yield {"event": "error", "data": json.dumps({"message": f"{finished['error']} Regenerate to try again.", "message_obj": finished})}
             else:
-                yield {"event": "done", "id": "0", "data": json.dumps(payload)}
+                yield {"event": "done", "id": "0", "data": json.dumps(finished)}
             return
         seq = after
         while True:

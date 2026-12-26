@@ -18,7 +18,7 @@ from sqlalchemy import select
 
 from .. import github
 from ..config import settings
-from ..db import session_scope
+from ..db import hold, if_free, session_scope
 from ..models import Citation, File, Message, Repository, Revision, Thread, UsageEvent
 from sqlalchemy import text
 
@@ -84,10 +84,40 @@ def cancel(message_id: str) -> bool:
 def start(message_id: str, provider: str | None, fresh: bool = False) -> Run:
     """Answer in a background thread. fresh=True (regenerate) skips the answer cache."""
     run = Run(message_id)
+    release = hold(_key(message_id))  # before the caller hears about the message, so no copy takes it for abandoned
     with _runs_lock:
         _runs[message_id] = run
-    threading.Thread(target=_safe_answer, args=(run, provider, fresh), name=f"answer-{message_id[:8]}", daemon=True).start()
+
+    def work() -> None:
+        try:
+            _safe_answer(run, provider, fresh)
+        finally:
+            release()
+
+    threading.Thread(target=work, name=f"answer-{message_id[:8]}", daemon=True).start()
     return run
+
+
+def _key(message_id: str) -> str:
+    return f"answer:{message_id}"
+
+
+def poll(message_id: str) -> dict | None:
+    """An answer another copy of the API is writing: None while it works, then the finished message."""
+    for attempt in range(2):
+        with session_scope() as s:
+            m = s.get(Message, message_id)
+            if m is None:
+                return {"id": message_id, "status": "failed", "error": "This answer was replaced."}
+            if m.status != "streaming":
+                return serialize_message(m)
+            if attempt:  # nobody holds it and it still isn't finished
+                m.status, m.error = "failed", "Interrupted by a server restart."
+                return serialize_message(m)
+        with if_free(_key(message_id)) as free:
+            if not free:
+                return None
+    return None
 
 
 # ------------------------------------------------------------------ serialization

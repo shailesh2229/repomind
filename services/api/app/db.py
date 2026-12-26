@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from contextlib import contextmanager
-from typing import Iterator
+from typing import Callable, Iterator
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -55,6 +55,47 @@ _MIGRATIONS = [
     "ALTER TABLE messages ADD COLUMN IF NOT EXISTS cache_key VARCHAR(64)",
     "CREATE INDEX IF NOT EXISTS ix_messages_cache_key ON messages (cache_key)",
 ]
+
+
+# Several copies of the API can share one database. A copy holds a named lock while it works on
+# something; Postgres lets go of it if the copy dies, so the others can tell "busy" from "gone".
+_KEY = "hashtextextended(:key, 0)"
+
+
+def _lock_connection():
+    return engine.connect().execution_options(isolation_level="AUTOCOMMIT")
+
+
+def hold(key: str) -> Callable[[], None]:
+    """Takes the lock, waiting if needed. Call what it returns to let go."""
+    conn = _lock_connection()
+    try:
+        conn.execute(text(f"SELECT pg_advisory_lock({_KEY})"), {"key": key})
+    except Exception:
+        conn.invalidate()
+        raise
+
+    def release() -> None:
+        try:
+            conn.execute(text(f"SELECT pg_advisory_unlock({_KEY})"), {"key": key})
+        except Exception:
+            conn.invalidate()  # never hand a connection that may still hold the lock back to the pool
+        finally:
+            conn.close()
+
+    return release
+
+
+@contextmanager
+def if_free(key: str) -> Iterator[bool]:
+    """True when nobody holds the lock. Nobody can take it until the block ends."""
+    with _lock_connection() as conn:
+        free = bool(conn.scalar(text(f"SELECT pg_try_advisory_lock({_KEY})"), {"key": key}))
+        try:
+            yield free
+        finally:
+            if free:
+                conn.execute(text(f"SELECT pg_advisory_unlock({_KEY})"), {"key": key})
 
 
 @contextmanager
