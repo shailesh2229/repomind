@@ -9,3 +9,6 @@ __pycache__/
 .pytest_cache/
 evals/results/*.json
 .DS_Store
+.vercel
+.env*
+!.env.example
