@@ -1,5 +1,7 @@
 # RepoMind
 
+[![ci](https://github.com/shailesh2229/repomind/actions/workflows/ci.yml/badge.svg)](https://github.com/shailesh2229/repomind/actions/workflows/ci.yml)
+
 Paste a public GitHub repository, ask a question in plain English and get a direct answer with links to the exact lines behind it, pinned to one commit. When the code doesn't answer the question, RepoMind says so instead of guessing.
 
 The demo repository is [Campus Connect](https://github.com/shailesh2229/campus-connect), a full-stack Next.js campus app. Ask *"What is the value of MAX_DAYS_APART?"* and the first sentence is *"`MAX_DAYS_APART` is 14 [E1]"*, where E1 opens [`src/lib/matching.ts#L51`](https://github.com/shailesh2229/campus-connect/blob/708d3a082928b9a4a210f44948987a0b889f1350/src/lib/matching.ts#L51) on GitHub.
@@ -145,9 +147,9 @@ cd apps/web && npx tsc --noEmit && npm run lint && npm run build
 
 The live tests cover access isolation: another visitor id gets 404 on every read, rename, delete, ask, regenerate, feedback, cancel and event stream of a conversation, and 403 when deleting a repository or cancelling an import it didn't create. They also cover the regression where a thread created by a fast client wasn't committed yet. The workspace was also checked in a headless browser: 21 end-to-end flows (ask, cite, open source, stop, regenerate, export, history, missing evidence), plus checks for horizontal overflow at a 390 px phone width. Those scripts are not in the repository yet.
 
-### Docker and CI (written, not yet run)
+### Docker and CI
 
-[`docker-compose.yml`](docker-compose.yml) starts Postgres with pgvector, the API and the web app (`docker compose up --build`, then http://localhost:3100), and [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the API tests, lint, type check and build. Neither has been run: Docker wasn't installed on the development machine, and the project hasn't been pushed to GitHub. Inside Docker there is no local model, so answers come from Claude when `ANTHROPIC_API_KEY` is set and otherwise from the fast paths and the extractive provider.
+[`docker-compose.yml`](docker-compose.yml) starts Postgres with pgvector, the API and the web app (`docker compose up --build`, then http://localhost:3100), and [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the API tests, lint, type check and build. CI runs on every push. The Docker files have not been run yet, because Docker wasn't installed on the development machine. Inside Docker there is no local model, so answers come from Claude when `ANTHROPIC_API_KEY` is set and otherwise from the fast paths and the extractive provider.
 
 ## Limitations
 

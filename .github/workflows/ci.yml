@@ -1,4 +1,3 @@
-# Not yet run on GitHub: the project hasn't been pushed. Mirrors the checks run locally.
 name: ci
 on:
   push:
@@ -25,5 +24,7 @@ jobs:
         with: { node-version: 22, cache: npm, cache-dependency-path: apps/web/package-lock.json }
       - run: npm ci
       - run: npx eslint src --max-warnings=0
+      # A fresh checkout has no .next folder, so make the route types that tsc needs.
+      - run: npx next typegen
       - run: npx tsc --noEmit
       - run: npm run build
