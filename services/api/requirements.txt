@@ -1,0 +1,19 @@
+# RepoMind API · Python 3.12. Versions are the ones this was built and tested with.
+fastapi==0.168.5
+uvicorn==0.58.0
+sse-starlette==4.0.2
+pydantic==2.14.4
+pydantic-settings==2.16.4
+sqlalchemy==2.1.10
+psycopg[binary]==3.3.11
+pgvector==0.5.1
+pgserver==0.1.4            # embedded Postgres 16 + pgvector when REPOMIND_DATABASE_URL is empty
+httpx==0.29.0
+tree-sitter==0.27.0
+tree-sitter-typescript==0.23.2
+tree-sitter-javascript==0.25.0
+fastembed==0.10.0          # BAAI/bge-small-en-v1.5 embeddings, CPU
+numpy==2.5.5
+anthropic==2.25.0          # optional: used when Anthropic credentials resolve
+mlx-lm==0.32.2; sys_platform == "darwin" and platform_machine == "arm64"   # optional local model on Apple Silicon
+pytest==9.2.0

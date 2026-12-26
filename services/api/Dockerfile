@@ -1,0 +1,19 @@
+# RepoMind API. Not yet built or run: Docker wasn't available on the machine this was written on.
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    REPOMIND_DATA_DIR=/data \
+    HF_HOME=/data/hf
+WORKDIR /app
+
+COPY requirements.txt .
+# mlx-lm is skipped automatically off Apple Silicon; pgserver is only used when no database URL is set
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY app ./app
+RUN useradd --create-home repomind && mkdir -p /data && chown repomind /data
+USER repomind
+VOLUME ["/data"]
+EXPOSE 8000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

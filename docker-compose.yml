@@ -1,0 +1,41 @@
+# RepoMind: Postgres + pgvector, the API and the web app.
+# Not yet run: Docker wasn't available on the machine this was written on (see README, "Docker").
+#   docker compose up --build      then open http://localhost:3100
+# Optional: ANTHROPIC_API_KEY in your shell enables the Claude provider; otherwise answers use
+# the extractive provider (the local MLX model only runs on Apple Silicon, outside Docker).
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: repomind
+      POSTGRES_PASSWORD: repomind
+      POSTGRES_DB: repomind
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U repomind"]
+      interval: 5s
+      retries: 20
+
+  api:
+    build: ./services/api
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      REPOMIND_DATABASE_URL: postgresql+psycopg://repomind:repomind@db:5432/repomind
+      REPOMIND_CORS_ORIGINS: http://localhost:3100,http://127.0.0.1:3100
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      REPOMIND_GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    volumes: [apidata:/data]
+    ports: ["8000:8000"]
+
+  web:
+    build:
+      context: ./apps/web
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    depends_on: [api]
+    ports: ["3100:3100"]
+
+volumes:
+  pgdata:
+  apidata:

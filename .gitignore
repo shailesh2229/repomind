@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.next-build/
+apps/web/.env*.local
+services/api/.venv/
+services/api/.data/
+services/api/.env
+__pycache__/
+.pytest_cache/
+evals/results/*.json
+.DS_Store

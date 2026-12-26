@@ -1,0 +1,421 @@
+{
+  "repo": "shailesh2229/campus-connect",
+  "commit": "708d3a082928b9a4a210f44948987a0b889f1350",
+  "notes": "Gold files and facts were written by reading the repository at this commit. `must` is a list of regexes (case-insensitive) that a correct answer has to contain. Questions with `answerable: false` are not covered by the code; the right response is the missing-evidence answer. Yes/no questions carry \"polarity\": the first sentence of the answer must say yes or no correctly, so a wrong \"Yes, ...\" fails even if a required word appears later.",
+  "questions": [
+    {
+      "id": "q01",
+      "q": "What is the value of MAX_DAYS_APART in score.ts?",
+      "gold": [
+        "src/lib/matching.ts"
+      ],
+      "must": [
+        "\\b14\\b"
+      ],
+      "answerable": true,
+      "tags": [
+        "constant",
+        "wrong-file-name"
+      ]
+    },
+    {
+      "id": "q02",
+      "q": "What score does a lost/found pair need before it is shown as a match?",
+      "gold": [
+        "src/lib/matching.ts"
+      ],
+      "must": [
+        "0?\\.2\\b"
+      ],
+      "answerable": true,
+      "tags": [
+        "constant"
+      ]
+    },
+    {
+      "id": "q03",
+      "q": "How many matches does rankMatches return by default?",
+      "gold": [
+        "src/lib/matching.ts"
+      ],
+      "must": [
+        "\\b5\\b|five"
+      ],
+      "answerable": true,
+      "tags": [
+        "symbol"
+      ]
+    },
+    {
+      "id": "q04",
+      "q": "How is the match score weighted between text, location and date?",
+      "gold": [
+        "src/lib/matching.ts"
+      ],
+      "must": [
+        "0?\\.6",
+        "0?\\.15",
+        "0?\\.25"
+      ],
+      "answerable": true,
+      "tags": [
+        "logic"
+      ]
+    },
+    {
+      "id": "q05",
+      "q": "Can a lost item be matched with another lost item?",
+      "gold": [
+        "src/lib/matching.ts"
+      ],
+      "must": [
+        "\\bno\\b|\\bnot\\b|only|opposite|different|same kind|a\\.kind === b\\.kind"
+      ],
+      "answerable": true,
+      "tags": [
+        "logic"
+      ],
+      "polarity": "no"
+    },
+    {
+      "id": "q06",
+      "q": "How are passwords hashed when a user signs up?",
+      "gold": [
+        "src/app/actions/auth.ts"
+      ],
+      "must": [
+        "bcrypt"
+      ],
+      "answerable": true,
+      "tags": [
+        "security"
+      ]
+    },
+    {
+      "id": "q07",
+      "q": "How many bcrypt salt rounds are used?",
+      "gold": [
+        "src/app/actions/auth.ts"
+      ],
+      "must": [
+        "\\b10\\b"
+      ],
+      "answerable": true,
+      "tags": [
+        "security",
+        "constant"
+      ]
+    },
+    {
+      "id": "q08",
+      "q": "What are the password rules on the signup form?",
+      "gold": [
+        "src/app/actions/auth.ts"
+      ],
+      "must": [
+        "\\b8\\b|eight",
+        "letter|number|digit"
+      ],
+      "answerable": true,
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "id": "q09",
+      "q": "What is the name of the session cookie?",
+      "gold": [
+        "src/lib/session.ts"
+      ],
+      "must": [
+        "cc_session"
+      ],
+      "answerable": true,
+      "tags": [
+        "auth",
+        "constant"
+      ]
+    },
+    {
+      "id": "q10",
+      "q": "How long does a login session last?",
+      "gold": [
+        "src/lib/session.ts"
+      ],
+      "must": [
+        "7 days|seven days|604800|60 \\* 60 \\* 24 \\* 7|one week|1 week"
+      ],
+      "answerable": true,
+      "tags": [
+        "auth",
+        "constant"
+      ]
+    },
+    {
+      "id": "q11",
+      "q": "Which algorithm signs the session token?",
+      "gold": [
+        "src/lib/session.ts"
+      ],
+      "must": [
+        "HS256"
+      ],
+      "answerable": true,
+      "tags": [
+        "auth"
+      ]
+    },
+    {
+      "id": "q12",
+      "q": "What is the maximum size of an uploaded photo?",
+      "gold": [
+        "src/lib/constants.ts"
+      ],
+      "must": [
+        "2\\s?MB|2 \\* 1024 \\* 1024|2,?097,?152"
+      ],
+      "answerable": true,
+      "tags": [
+        "constant"
+      ]
+    },
+    {
+      "id": "q13",
+      "q": "Which file types are accepted for note uploads?",
+      "gold": [
+        "src/lib/constants.ts"
+      ],
+      "must": [
+        "pdf"
+      ],
+      "answerable": true,
+      "tags": [
+        "constant"
+      ]
+    },
+    {
+      "id": "q14",
+      "q": "Where are uploaded files stored?",
+      "gold": [
+        "src/lib/files.ts",
+        "src/lib/models.ts"
+      ],
+      "must": [
+        "mongo|FileBlob"
+      ],
+      "answerable": true,
+      "tags": [
+        "storage"
+      ]
+    },
+    {
+      "id": "q15",
+      "q": "Which pages require a logged-in user in the proxy?",
+      "gold": [
+        "src/proxy.ts"
+      ],
+      "must": [
+        "dashboard",
+        "admin|messages|profile|notes"
+      ],
+      "answerable": true,
+      "tags": [
+        "auth"
+      ]
+    },
+    {
+      "id": "q16",
+      "q": "How often does the chat page check for new messages?",
+      "gold": [
+        "src/app/(app)/messages/[id]/chat-box.tsx",
+        "src/app/api/conversations/[id]/messages/route.ts"
+      ],
+      "must": [
+        "3000|3\\s?s\\b|3 seconds|three seconds|every few seconds|poll"
+      ],
+      "answerable": true,
+      "tags": [
+        "realtime"
+      ]
+    },
+    {
+      "id": "q17",
+      "q": "What is the maximum length of a chat message?",
+      "gold": [
+        "src/app/api/conversations/[id]/messages/route.ts"
+      ],
+      "must": [
+        "1,?000"
+      ],
+      "answerable": true,
+      "tags": [
+        "validation"
+      ]
+    },
+    {
+      "id": "q18",
+      "q": "How are unread messages counted in the inbox?",
+      "gold": [
+        "src/lib/chat.ts"
+      ],
+      "must": [
+        "lastReadAt|readAt|countDocuments|after .*read|since"
+      ],
+      "answerable": true,
+      "tags": [
+        "logic"
+      ]
+    },
+    {
+      "id": "q19",
+      "q": "Can the demo admin account delete real users' posts?",
+      "gold": [
+        "src/lib/permissions.ts"
+      ],
+      "must": [
+        "\\bno\\b|\\bnot\\b|cannot|can't|only.*demo|isDemo"
+      ],
+      "answerable": true,
+      "tags": [
+        "permissions"
+      ],
+      "polarity": "no"
+    },
+    {
+      "id": "q20",
+      "q": "What status does an event get when a student creates it?",
+      "gold": [
+        "src/app/actions/events.ts"
+      ],
+      "must": [
+        "pending"
+      ],
+      "answerable": true,
+      "tags": [
+        "logic"
+      ]
+    },
+    {
+      "id": "q21",
+      "q": "How are users told that someone posted a possible match for their item?",
+      "gold": [
+        "src/lib/queries.ts",
+        "src/app/actions/items.ts"
+      ],
+      "must": [
+        "notif"
+      ],
+      "answerable": true,
+      "tags": [
+        "notifications"
+      ]
+    },
+    {
+      "id": "q22",
+      "q": "Can an admin ban their own account?",
+      "gold": [
+        "src/app/actions/admin.ts"
+      ],
+      "must": [
+        "\\bno\\b|\\bnot\\b|cannot|can't|userId === admin\\.id"
+      ],
+      "answerable": true,
+      "tags": [
+        "permissions"
+      ],
+      "polarity": "no"
+    },
+    {
+      "id": "q23",
+      "q": "And how is that constant used when scoring dates?",
+      "followup_of": "q01",
+      "gold": [
+        "src/lib/matching.ts"
+      ],
+      "must": [
+        "dateCloseness|days|1 -|falls|zero|\\b0\\b"
+      ],
+      "answerable": true,
+      "tags": [
+        "followup"
+      ]
+    },
+    {
+      "id": "q24",
+      "q": "Is that cookie httpOnly?",
+      "followup_of": "q09",
+      "gold": [
+        "src/lib/session.ts"
+      ],
+      "must": [
+        "httpOnly|\\byes\\b"
+      ],
+      "answerable": true,
+      "tags": [
+        "followup"
+      ],
+      "polarity": "yes"
+    },
+    {
+      "id": "q25",
+      "q": "Does the app send SMS notifications through Twilio?",
+      "gold": [],
+      "must": [],
+      "answerable": false,
+      "tags": [
+        "missing"
+      ]
+    },
+    {
+      "id": "q26",
+      "q": "Which payment provider handles ticket purchases for events?",
+      "gold": [],
+      "must": [],
+      "answerable": false,
+      "tags": [
+        "missing"
+      ]
+    },
+    {
+      "id": "q27",
+      "q": "Where is the GraphQL schema defined?",
+      "gold": [],
+      "must": [],
+      "answerable": false,
+      "tags": [
+        "missing"
+      ]
+    },
+    {
+      "id": "q28",
+      "q": "How is Redis used for caching?",
+      "gold": [],
+      "must": [],
+      "answerable": false,
+      "tags": [
+        "missing"
+      ]
+    },
+    {
+      "id": "q29",
+      "q": "How are Firebase push notifications sent to phones?",
+      "gold": [],
+      "must": [],
+      "answerable": false,
+      "tags": [
+        "missing"
+      ]
+    },
+    {
+      "id": "q30",
+      "q": "Which email service sends a message when a match is found?",
+      "gold": [],
+      "must": [],
+      "answerable": false,
+      "tags": [
+        "missing",
+        "hard"
+      ]
+    }
+  ]
+}
